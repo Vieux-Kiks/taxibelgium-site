@@ -6,3 +6,5 @@ Page unique (`index.html`) : le client choisit son trajet, voit le prix indicati
 - Autres trajets : 5 € + 1,30 €/km (distance à vol d'oiseau × 1,25), + 0,70 €/km à vide : (Gare du Nord → départ) + (arrivée → Gare du Nord) − trajet client, si positif et seulement si ni le départ ni l'arrivée ne sont dans la Région bruxelloise ; prix fixes de la grille quand un bout est à Bruxelles et l'autre dans une ville de la grille ; minimum 20 €, arrondi aux 5 € supérieurs.
 - Liste des communes : données issues de jief/zipcode-belgium, intégrées dans la page.
 - Aller-retour le même jour : prix × 1,75, arrondi aux 5 € supérieurs.
+- Nuit (23 h – 6 h) : +5 €. Attente : 5 minutes offertes, puis 20 € de l'heure.
+- Option « Maintenant » (course immédiate) ou « Plus tard » (date et heure).

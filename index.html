@@ -38,6 +38,10 @@ textarea{min-height:72px;resize:vertical}
 input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 input::placeholder,textarea::placeholder{color:#7d7d85}
 .row{display:flex;gap:10px;flex-wrap:wrap}
+.lbl{font-size:13px;font-weight:600;color:#d9d9de}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:48px;border-radius:10px;border:1px solid #34343a;background:var(--k2);color:#fff;font:600 16px Montserrat,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#111}
 .chip{display:inline-flex;align-items:center;gap:8px;background:var(--k2);border:1px solid #34343a;border-radius:10px;padding:10px 12px;min-height:46px;cursor:pointer;font-size:15px;color:#fff}
 .chip input{width:20px;height:20px;min-height:0;accent-color:var(--y)}
 .hint{margin:0;font-size:13px;color:#cfcfd4}
@@ -96,8 +100,9 @@ footer{background:var(--k);color:#fff}
 <div class="f"><label for="dep">Rue et numéro (départ)</label><input id="dep" autocomplete="street-address" placeholder="Ex. Rue Royale 237"></div>
 <div class="f ac-wrap"><label for="ca">Commune d'arrivée</label><input id="ca" placeholder="Ex. Charleroi ou 6000" autocomplete="off" autocapitalize="words"><div class="ac" id="aca" hidden></div><div class="quick" data-for="ca"><button type="button" data-v="Aéroport de Zaventem (Brussels Airport) (1930)">Aéroport Zaventem</button><button type="button" data-v="Aéroport de Charleroi (Gosselies) (6041)">Aéroport Charleroi</button><button type="button" data-v="Gare du Midi (Bruxelles) (1060)">Gare du Midi</button><button type="button" data-v="Anvers (2000)">Anvers</button><button type="button" data-v="Gand (9000)">Gand</button><button type="button" data-v="Louvain (3000)">Louvain</button><button type="button" data-v="Liège (4000)">Liège</button><button type="button" data-v="Namur (5000)">Namur</button><button type="button" data-v="Charleroi (6000)">Charleroi</button><button type="button" data-v="Mons (7000)">Mons</button></div></div>
 <div class="f"><label for="arr">Rue et numéro (arrivée)</label><input id="arr" placeholder="Facultatif pour une gare ou un aéroport"></div>
-<div class="f"><label for="date">Date</label><input id="date" type="date"></div>
-<div class="f"><label for="heure">Heure de prise en charge</label><input id="heure" type="time" step="300"></div>
+<div class="f w"><span class="lbl">Quand ?</span><input type="hidden" id="mode" value="now"><div class="seg" role="group" aria-label="Quand"><button type="button" data-m="now" aria-pressed="true">Maintenant</button><button type="button" data-m="later" aria-pressed="false">Plus tard</button></div></div>
+<div class="f when" hidden><label for="date">Date</label><input id="date" type="date"></div>
+<div class="f when" hidden><label for="heure">Heure de prise en charge</label><input id="heure" type="time" step="300"></div>
 <div class="f"><label for="pax">Passagers</label><select id="pax"><option>1</option><option>2</option><option>3</option><option>4</option><option>5 ou plus</option></select></div>
 <div class="f"><label for="bag">Bagages</label><select id="bag"><option>0</option><option>1</option><option>2</option><option>3</option><option>4 ou plus</option></select></div>
 <div class="f w"><span class="row"><label class="chip"><input type="checkbox" id="ar"> Aller-retour</label><label class="chip"><input type="checkbox" id="vol"> Prise en charge à l'aéroport (n° de vol)</label></span></div>
@@ -114,7 +119,7 @@ footer{background:var(--k);color:#fff}
 <ul class="sum" id="sum"></ul>
 <a class="btn" id="send" href="https://wa.me/32471788396">Envoyer sur WhatsApp</a>
 <button class="btn ghost" id="copy" type="button">Copier le message</button>
-<p class="fine" id="fine">WhatsApp : 0471 78 83 96</p>
+<p class="fine" id="fine">De 23 h à 6 h : +5 €. Attente : 5 minutes offertes, puis 20 € de l'heure. WhatsApp : 0471 78 83 96</p>
 </aside>
 </div>
 </div>
@@ -169,7 +174,7 @@ $('tarifs').innerHTML=TT.map((t,i)=>`<tr class="pick" data-i="${i}" tabindex="0"
 const pad=n=>String(n).padStart(2,'0');
 const d=new Date();const today=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 $('date').min=today;$('date').value=today;
-const ids=['cd','ca','dep','arr','date','heure','pax','bag','ar','vol','nvol','nom','rem'];
+const ids=['mode','cd','ca','dep','arr','date','heure','pax','bag','ar','vol','nvol','nom','rem'];
 try{const s=JSON.parse(localStorage.getItem('tb-draft2')||'{}');ids.forEach(k=>{if(s[k]===undefined||k==='date')return;const e=$(k);e.type==='checkbox'?e.checked=s[k]:e.value=s[k]})}catch(e){}
 const fmtDate=v=>{if(!v)return'';const[y,m,dd]=v.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('fr-BE',{weekday:'short',day:'numeric',month:'long'})};
 const C=window.TB_C||[];
@@ -206,30 +211,34 @@ function quote(){
  let p=Math.max(20,Math.ceil((5+1.3*k+0.7*ap)/5)*5);
  return{a,b,k,ap,p,grid:false};
 }
+const setMode=m=>{$('mode').value=m;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));document.querySelectorAll('.when').forEach(e=>e.hidden=m!=='later')};
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setMode(b.dataset.m);build();if(b.dataset.m==='later')$('heure').focus()});
+setMode($('mode').value==='later'?'later':'now');
+const isNight=()=>{let h;if($('mode').value==='now')h=new Date().getHours();else{if(!$('heure').value)return false;h=Number($('heure').value.slice(0,2))}return h>=23||h<6};
 let last='';
 function build(){
  const ar=$('ar').checked,vol=$('vol').checked;
  $('volBox').hidden=!vol;
  const q=quote();
- const price=q?(ar?Math.ceil(q.p*1.75/5)*5:q.p):null;
+ const night=isNight();const price=q?(ar?Math.ceil(q.p*1.75/5)*5:q.p)+(night?5:0):null;
  const ptxt=price?`<small>${q.grid?'à partir de':'environ'}</small>${price} €`:'<small>dès</small>20 €';
  if(ptxt!==last){$('price').innerHTML=ptxt;$('price').classList.add('bump');setTimeout(()=>$('price').classList.remove('bump'),250);last=ptxt}
- $('pnote').textContent=!q?'Choisissez les communes de départ et d\'arrivée : le prix s\'affiche ici.':q.grid?`Tarif de notre grille${ar?', aller-retour le même jour (prix × 1,75)':''}. Le montant final dépend de l'heure et des kilomètres.`:`Estimation : environ ${q.k} km${q.ap>=5?` + ${q.ap} km à vide pour le chauffeur`:''}${ar?', aller-retour le même jour (prix × 1,75)':''}. Prix confirmé sur WhatsApp.`;
+ $('pnote').textContent=(!q?'Choisissez les communes de départ et d\'arrivée : le prix s\'affiche ici.':q.grid?`Tarif de notre grille${ar?', aller-retour le même jour (prix × 1,75)':''}. Le montant final dépend de l'heure et des kilomètres.`:`Estimation : environ ${q.k} km${q.ap>=5?` + ${q.ap} km à vide pour le chauffeur`:''}${ar?', aller-retour le même jour (prix × 1,75)':''}. Prix confirmé sur WhatsApp.`)+(q&&night?' Supplément de nuit (23 h – 6 h) : +5 €.':'');
  const cd=find($('cd').value),ca=find($('ca').value);
  const place=(rue,c,raw)=>[rue.trim(),c?c[1]:raw.trim()].filter(Boolean).join(', ');
- const rows=[['Départ',place($('dep').value,cd,$('cd').value)||'à préciser'],['Arrivée',place($('arr').value,ca,$('ca').value)||'à préciser'],['Quand',`${fmtDate($('date').value)}${$('heure').value?' à '+$('heure').value:''}`||'à préciser'],['Passagers',`${$('pax').value} · bagages ${$('bag').value}`]];
+ const rows=[['Départ',place($('dep').value,cd,$('cd').value)||'à préciser'],['Arrivée',place($('arr').value,ca,$('ca').value)||'à préciser'],['Quand',$('mode').value==='now'?'Maintenant (dès que possible)':(`${fmtDate($('date').value)}${$('heure').value?' à '+$('heure').value:''}`||'à préciser')],['Passagers',`${$('pax').value} · bagages ${$('bag').value}`]];
  if(ar)rows.push(['Option','Aller-retour']);
  if(vol)rows.push(['Vol',$('nvol').value.trim()||'à préciser']);
  if($('nom').value.trim())rows.push(['Nom',$('nom').value.trim()]);
  if($('rem').value.trim())rows.push(['Remarque',$('rem').value.trim()]);
  $('sum').innerHTML=rows.map(r=>`<li>${esc(r[0])}<span>${esc(r[1])}</span></li>`).join('');
- const msg='Bonjour Taxi Belgium, je souhaite réserver :\n'+rows.map(r=>`• ${r[0]} : ${r[1]}`).join('\n')+(price?`\n• Prix affiché : ${q.grid?'à partir de ':'environ '}${price} €${q.grid?'':` (${q.k} km)`}`:'\n• Merci de m\'envoyer le prix');
+ const msg='Bonjour Taxi Belgium, je souhaite réserver :\n'+rows.map(r=>`• ${r[0]} : ${r[1]}`).join('\n')+(price?`\n• Prix affiché : ${q.grid?'à partir de ':'environ '}${price} €${q.grid?'':` (${q.k} km)`}${night?', dont 5 € de nuit':''}`:'\n• Merci de m\'envoyer le prix');
  $('send').href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
  try{const s={};ids.forEach(k=>{const e=$(k);s[k]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('tb-draft2',JSON.stringify(s))}catch(e){}
  return msg;
 }
 function check(){
- const miss=[];if(!find($('cd').value))miss.push('commune de départ (choisissez-la dans la liste)');if(!$('dep').value.trim())miss.push('rue et numéro de départ');if(!find($('ca').value))miss.push("commune d'arrivée (choisissez-la dans la liste)");if(!$('heure').value)miss.push('heure');
+ const miss=[];if(!find($('cd').value))miss.push('commune de départ (choisissez-la dans la liste)');if(!$('dep').value.trim())miss.push('rue et numéro de départ');if(!find($('ca').value))miss.push("commune d'arrivée (choisissez-la dans la liste)");if($('mode').value==='later'&&!$('heure').value)miss.push('heure');
  $('err').textContent=miss.length?'Il manque : '+miss.join(', ')+'.':'';return!miss.length;
 }
 $('f').addEventListener('input',build);$('f').addEventListener('change',build);
