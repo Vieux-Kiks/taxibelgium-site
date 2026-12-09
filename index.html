@@ -162,7 +162,7 @@ const G=[
  {n:'Namur',z:['5000','5001','5002','5003','5004','5020','5021','5022','5024','5100','5101'],p:100},
  {n:'Liège',z:['4000','4020','4030','4031','4032'],p:130}
 ];
-const TT=[{l:'Dans Bruxelles',p:20,a:'Bruxelles (1000)',b:''},{l:'Bruxelles – Aéroport de Zaventem',p:35,a:'Bruxelles (1000)',b:'Aéroport de Zaventem (Brussels Airport) (1930)'},{l:'Alentours de Bruxelles',p:35,a:'Bruxelles (1000)',b:''},{l:'Bruxelles – La Louvière',p:75,a:'Bruxelles (1000)',b:'La Louvière (7100)'},{l:'Bruxelles – Anvers',p:75,a:'Bruxelles (1000)',b:'Anvers (2000)'},{l:'Bruxelles – Charleroi',p:80,a:'Bruxelles (1000)',b:'Charleroi (6000)'},{l:'Bruxelles – Mons',p:90,a:'Bruxelles (1000)',b:'Mons (7000)'},{l:'Bruxelles – Namur',p:100,a:'Bruxelles (1000)',b:'Namur (5000)'},{l:'Bruxelles – Liège',p:130,a:'Bruxelles (1000)',b:'Liège (4000)'}];
+const TT=[{l:'Dans Bruxelles',p:20,a:'Bruxelles (1000)',b:''},{l:'Bruxelles – Aéroport de Zaventem',p:35,a:'Bruxelles (1000)',b:'Aéroport de Zaventem (Brussels Airport) (1930)'},{l:'Alentours de Bruxelles',p:25,a:'Bruxelles (1000)',b:''},{l:'Bruxelles – La Louvière',p:75,a:'Bruxelles (1000)',b:'La Louvière (7100)'},{l:'Bruxelles – Anvers',p:75,a:'Bruxelles (1000)',b:'Anvers (2000)'},{l:'Bruxelles – Charleroi',p:80,a:'Bruxelles (1000)',b:'Charleroi (6000)'},{l:'Bruxelles – Mons',p:90,a:'Bruxelles (1000)',b:'Mons (7000)'},{l:'Bruxelles – Namur',p:100,a:'Bruxelles (1000)',b:'Namur (5000)'},{l:'Bruxelles – Liège',p:130,a:'Bruxelles (1000)',b:'Liège (4000)'}];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('tarifs').innerHTML=TT.map((t,i)=>`<tr class="pick" data-i="${i}" tabindex="0"><td>${t.l}</td><td class="p"><small>à partir de</small>${t.p} €</td></tr>`).join('');
@@ -204,7 +204,6 @@ function quote(){
  if(g)return{a,b,k,ap:0,p:g.p,grid:true};
  const ap=Math.max(0,Math.round(km(GDN,a)+km(b,GDN)-km(a,b)));
  let p=Math.max(20,Math.ceil((5+1.3*k+0.7*ap)/5)*5);
- if(other&&km(GDN,other)<=30)p=Math.max(p,35);
  return{a,b,k,ap,p,grid:false};
 }
 let last='';
