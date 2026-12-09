@@ -204,6 +204,9 @@ const inB=c=>Number(c[0])<1300&&c[0]!=='1930';
 function quote(){
  const a=find($('cd').value),b=find($('ca').value);if(!a||!b)return null;
  const k=Math.round(km(a,b));
+ const ZAV=['1930','1931','1932','1933'],FIX=[{z:['1300','1301'],p:50},{z:['9300','9308','9310','9320'],p:50}];
+ const o=ZAV.includes(a[0])?b:ZAV.includes(b[0])?a:null,f=o&&FIX.find(x=>x.z.includes(o[0]));
+ if(f)return{a,b,k,ap:0,p:f.p,grid:true};
  const other=inB(a)&&!inB(b)?b:inB(b)&&!inB(a)?a:null;
  const g=other?G.find(x=>x.z.includes(other[0])):null;
  if(g)return{a,b,k,ap:0,p:g.p,grid:true};
