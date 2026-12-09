@@ -212,10 +212,10 @@ function build(){
  const ar=$('ar').checked,vol=$('vol').checked;
  $('volBox').hidden=!vol;
  const q=quote();
- const price=q?(ar?q.p*2:q.p):null;
+ const price=q?(ar?Math.ceil(q.p*1.5/5)*5:q.p):null;
  const ptxt=price?`<small>${q.grid?'à partir de':'environ'}</small>${price} €`:'<small>dès</small>20 €';
  if(ptxt!==last){$('price').innerHTML=ptxt;$('price').classList.add('bump');setTimeout(()=>$('price').classList.remove('bump'),250);last=ptxt}
- $('pnote').textContent=!q?'Choisissez les communes de départ et d\'arrivée : le prix s\'affiche ici.':q.grid?`Tarif de notre grille${ar?', aller-retour':''}. Le montant final dépend de l'heure et des kilomètres.`:`Estimation : environ ${q.k} km${q.ap>=5?` + ${q.ap} km à vide pour le chauffeur`:''}${ar?', aller-retour':''}. Prix confirmé sur WhatsApp.`;
+ $('pnote').textContent=!q?'Choisissez les communes de départ et d\'arrivée : le prix s\'affiche ici.':q.grid?`Tarif de notre grille${ar?', aller-retour le même jour (prix × 1,5)':''}. Le montant final dépend de l'heure et des kilomètres.`:`Estimation : environ ${q.k} km${q.ap>=5?` + ${q.ap} km à vide pour le chauffeur`:''}${ar?', aller-retour le même jour (prix × 1,5)':''}. Prix confirmé sur WhatsApp.`;
  const cd=find($('cd').value),ca=find($('ca').value);
  const place=(rue,c,raw)=>[rue.trim(),c?c[1]:raw.trim()].filter(Boolean).join(', ');
  const rows=[['Départ',place($('dep').value,cd,$('cd').value)||'à préciser'],['Arrivée',place($('arr').value,ca,$('ca').value)||'à préciser'],['Quand',`${fmtDate($('date').value)}${$('heure').value?' à '+$('heure').value:''}`||'à préciser'],['Passagers',`${$('pax').value} · bagages ${$('bag').value}`]];
